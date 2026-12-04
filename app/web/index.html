@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Envío de Correos y SMS</title>
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <!-- ================= Barra lateral ================= -->
+  <nav class="sidebar" aria-label="Secciones">
+    <div class="marca">
+      <small>Contratación</small>
+      <b>Envío de Correos y SMS</b>
+    </div>
+    <button class="nav activo" data-pagina="destinatarios"><span class="paso">1</span>Destinatarios<span class="badge oro oculto" id="nav-total"></span></button>
+    <button class="nav" data-pagina="mensaje"><span class="paso">2</span>Mensaje</button>
+    <button class="nav" data-pagina="envio"><span class="paso">3</span>Envío<span class="badge oculto" id="nav-envio"></span></button>
+    <div class="sep"></div>
+    <button class="nav" data-pagina="config"><span data-i="sliders"></span>Configuración</button>
+    <div class="estado-card mt" data-ir="config" title="Configurar correo">
+      <span class="punto" id="st-correo-punto"></span>
+      <div class="t"><span>Correo remitente</span><span id="st-correo">Sin configurar</span></div>
+    </div>
+    <div class="estado-card" data-ir="config" title="Configurar celular">
+      <span class="punto" id="st-sms-punto"></span>
+      <div class="t"><span>Celular SMS</span><span id="st-sms">Sin probar</span></div>
+    </div>
+  </nav>
+
+  <main class="main">
+    <!-- ================= 1. Destinatarios ================= -->
+    <section class="pagina activa" id="p-destinatarios">
+      <div class="encabezado">
+        <div>
+          <h1>Destinatarios</h1>
+          <p>Pega desde Excel las columnas de nombre, correo y teléfono. El orden de las columnas no importa.</p>
+        </div>
+      </div>
+
+      <div class="zona-pegar">
+        <textarea id="pegar" spellcheck="false" placeholder="Haz clic aquí y pega (Ctrl + V) las filas copiadas de Excel o Google Sheets…&#10;&#10;Cada fila se convierte en una persona. Si copias también los encabezados, se ignoran automáticamente."></textarea>
+        <div class="lado">
+          <button class="btn oro" id="btn-agregar"><span data-i="clipboard"></span>Agregar a la lista</button>
+          <span class="ayuda">Ejemplo de lo que puedes copiar:</span>
+          <table class="ejemplo-tabla">
+            <tr><td>Nombre</td><td>Correo</td><td>Teléfono</td></tr>
+            <tr><td>Ana López</td><td>ana@…</td><td>5512345678</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="kpis" id="kpis"></div>
+
+      <div class="barra-tabla">
+        <div class="buscar"><span data-i="search"></span><input class="input" id="buscar" placeholder="Buscar nombre, correo o teléfono"></div>
+        <div class="filtros" id="filtros"></div>
+        <div class="sep"></div>
+        <button class="btn chico" id="btn-sel-todos">Seleccionar visibles</button>
+        <button class="btn chico" id="btn-sel-ninguno">Quitar selección</button>
+        <button class="btn chico peligro" id="btn-eliminar"><span data-i="trash"></span>Eliminar seleccionados</button>
+        <button class="btn chico peligro" id="btn-limpiar">Vaciar lista</button>
+      </div>
+
+      <div class="tabla-wrap">
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead><tr>
+              <th style="width:38px"><input type="checkbox" class="check" id="check-todos" title="Seleccionar visibles"></th>
+              <th>#</th><th>Nombre</th><th>Correo</th><th>Teléfono</th><th>Correo</th><th>SMS</th><th style="width:40px"></th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+          <div class="vacio oculto" id="vacio"><b>La lista está vacía</b>Copia las filas desde Excel y pégalas en el recuadro de arriba.</div>
+        </div>
+        <div class="pie-tabla"><span id="pie-tabla"></span><span class="ayuda">Haz clic en <b>✎</b> para corregir un dato.</span></div>
+      </div>
+    </section>
+
+    <!-- ================= 2. Mensaje ================= -->
+    <section class="pagina" id="p-mensaje">
+      <div class="encabezado">
+        <div>
+          <h1>Mensaje</h1>
+          <p>Escribe el correo y el SMS. Usa variables como <b style="color:var(--jadetxt)">{nombre}</b> para personalizarlos.</p>
+        </div>
+      </div>
+
+      <div class="card plantillas">
+        <span class="titulo"><span data-i="save"></span>Plantillas</span>
+        <select class="input chico" id="sel-plantilla" style="min-width:240px"></select>
+        <button class="btn chico" id="btn-cargar-pl">Usar plantilla</button>
+        <button class="btn chico" id="btn-guardar-pl"><span data-i="save"></span>Guardar como plantilla</button>
+        <button class="btn chico peligro" id="btn-borrar-pl"><span data-i="trash"></span></button>
+      </div>
+
+      <div class="grid-msg">
+        <div class="col">
+          <div class="card">
+            <h2><span data-i="mail"></span>Correo electrónico</h2>
+            <p class="sub">Se envía desde Outlook con el remitente configurado.</p>
+            <label class="campo">Asunto
+              <input class="input" id="asunto" placeholder="Asunto del correo">
+            </label>
+            <div class="mt">
+              <div class="herramientas">
+                <button class="btn chico icono fantasma" data-cmd="bold" title="Negritas"><span data-i="bold"></span></button>
+                <button class="btn chico icono fantasma" data-cmd="italic" title="Cursiva"><span data-i="italic"></span></button>
+                <button class="btn chico icono fantasma" data-cmd="underline" title="Subrayado"><span data-i="underline"></span></button>
+                <span class="div"></span>
+                <button class="btn chico icono fantasma" data-cmd="insertUnorderedList" title="Lista"><span data-i="list"></span></button>
+                <button class="btn chico icono fantasma" data-cmd="createLink" title="Insertar enlace"><span data-i="link"></span></button>
+                <span class="div"></span>
+                <select class="input chico" id="color-texto" title="Color del texto" style="width:120px">
+                  <option value="">Color…</option><option value="#1f2a27">Negro</option><option value="#691C32">Guinda</option>
+                  <option value="#1d6b53">Verde</option><option value="#9a7440">Dorado</option><option value="#b42318">Rojo</option>
+                </select>
+                <button class="btn chico fantasma" data-cmd="removeFormat" title="Quitar formato">Limpiar formato</button>
+              </div>
+              <div class="editor seleccionable" id="editor" contenteditable="true" data-placeholder="Escribe aquí el cuerpo del correo…"></div>
+              <div class="vars" data-destino="editor"><span>Insertar:</span></div>
+            </div>
+            <div class="adjuntos">
+              <div id="lista-adjuntos" class="adjuntos" style="margin:0"></div>
+              <div class="soltar" id="soltar"><span data-i="paperclip"></span> Arrastra archivos aquí o <u>haz clic para adjuntar</u> (opcional)</div>
+              <input type="file" id="archivo" multiple class="oculto">
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card">
+            <h2><span data-i="message"></span>Mensaje SMS</h2>
+            <p class="sub">Corto y personalizado. Mejor si solo avisa que revisen su correo.</p>
+            <textarea class="input" id="sms" rows="4" placeholder="Hola {primer_nombre}, …"></textarea>
+            <div class="vars" data-destino="sms"><span>Insertar:</span></div>
+            <div class="contador"><span id="sms-cuenta"></span><span id="sms-seg"></span></div>
+            <div class="avisos" id="sms-avisos"></div>
+          </div>
+          <div class="card jade">
+            <h2><span data-i="eye"></span>Vista previa</h2>
+            <p class="sub">Así lo recibirá la persona elegida.</p>
+            <select class="input chico" id="prev-dest" style="width:100%;margin-bottom:14px"></select>
+            <div class="segmento" style="margin-bottom:14px">
+              <button class="activo" data-prev="sms"><span data-i="message"></span>SMS</button>
+              <button data-prev="correo"><span data-i="mail"></span>Correo</button>
+            </div>
+            <div id="prev-sms">
+              <div class="telefono"><div class="pantalla">
+                <div class="contacto"><b id="prev-num">Mensaje</b>SMS · ahora</div>
+                <div class="burbuja seleccionable" id="prev-burbuja"></div>
+              </div></div>
+            </div>
+            <div id="prev-correo" class="oculto">
+              <div class="prev-correo">
+                <div class="cab"><div><b>Para:</b> <span id="prev-para"></span></div><div><b>Asunto:</b> <span id="prev-asunto"></span></div></div>
+                <iframe id="prev-iframe" sandbox=""></iframe>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 3. Envío ================= -->
+    <section class="pagina" id="p-envio">
+      <div class="encabezado">
+        <div>
+          <h1>Envío</h1>
+          <p>Elige el canal y a quién enviar. Haz una prueba antes del envío masivo.</p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="col">
+          <div class="card">
+            <h2><span data-i="send"></span>¿Qué vas a enviar?</h2>
+            <p class="sub">Puedes enviar ambos a la vez: los correos salen rápido y los SMS a su propio ritmo.</p>
+            <div class="canales">
+              <div class="canal activo" data-canal="correo">
+                <div class="ico"><span data-i="mail"></span></div>
+                <div><b>Correo</b><small id="canal-correo-info"></small></div>
+                <input type="checkbox" class="check" checked tabindex="-1">
+              </div>
+              <div class="canal activo" data-canal="sms">
+                <div class="ico"><span data-i="message"></span></div>
+                <div><b>SMS</b><small id="canal-sms-info"></small></div>
+                <input type="checkbox" class="check" checked tabindex="-1">
+              </div>
+            </div>
+            <div class="opciones-envio">
+              <label class="radio"><input type="radio" name="alcance" value="seleccionados" checked> <span>A las personas seleccionadas en la lista (<b id="n-sel">0</b>)</span></label>
+              <label class="radio"><input type="radio" name="alcance" value="errores"> <span>Reintentar solo los que fallaron (<b id="n-err">0</b>)</span></label>
+              <label class="interruptor"><input type="checkbox" id="no-repetir" checked><span class="pista"></span>No volver a enviar a quien ya se le envió con éxito</label>
+            </div>
+            <div class="avisos" id="avisos-envio"></div>
+            <div class="fila mt">
+              <button class="btn oro grande" id="btn-iniciar"><span data-i="play"></span>Iniciar envío</button>
+              <span class="ayuda" id="estimado"></span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2><span data-i="flask"></span>Prueba antes de enviar</h2>
+            <p class="sub">Envía el mensaje a tu propio correo o celular usando los datos de la primera persona seleccionada.</p>
+            <div class="campos">
+              <label class="campo">Correo de prueba<input class="input" id="prueba-correo" data-cfg="prueba_correo" placeholder="tu.correo@institucion.gob.mx"></label>
+              <label class="campo">Celular de prueba<input class="input" id="prueba-tel" data-cfg="prueba_telefono" placeholder="10 dígitos"></label>
+              <button class="btn" id="btn-prueba-correo"><span data-i="mail"></span>Enviar correo de prueba</button>
+              <button class="btn" id="btn-prueba-sms"><span data-i="message"></span>Enviar SMS de prueba</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card jade">
+            <div class="fila" style="justify-content:space-between;margin-bottom:14px">
+              <h2 style="margin:0"><span data-i="zap"></span>Progreso</h2>
+              <div class="fila">
+                <button class="btn chico" id="btn-pausar"><span data-i="pause"></span>Pausar</button>
+                <button class="btn chico peligro" id="btn-detener"><span data-i="square"></span>Detener</button>
+              </div>
+            </div>
+            <div id="alerta-pausa" class="alerta-pausa oculto"><span data-i="alert"></span><span id="alerta-pausa-txt"></span></div>
+            <div class="progreso" id="progreso"><div class="ayuda">Aún no se ha iniciado ningún envío en esta sesión.</div></div>
+            <div class="consola mt seleccionable" id="consola"></div>
+            <div class="fila mt">
+              <button class="btn chico" id="btn-refrescar-sms" title="Pregunta al celular cuáles SMS ya fueron entregados"><span data-i="refresh"></span>Confirmar entregas SMS</button>
+              <button class="btn chico" id="btn-exportar"><span data-i="download"></span>Exportar resultados</button>
+              <button class="btn chico" id="btn-bitacoras"><span data-i="folder"></span>Abrir bitácoras</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= Configuración ================= -->
+    <section class="pagina" id="p-config">
+      <div class="encabezado">
+        <div>
+          <h1>Configuración</h1>
+          <p>Se guarda automáticamente en esta computadora.</p>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="col">
+          <div class="card">
+            <h2><span data-i="mail"></span>Correo (Outlook)</h2>
+            <p class="sub">Outlook clásico debe estar abierto con sesión iniciada.</p>
+            <div class="segmento" id="seg-correo">
+              <button data-valor="compartido">Buzón compartido</button>
+              <button data-valor="propia">Mi cuenta de Outlook</button>
+            </div>
+            <div class="campos mt">
+              <label class="campo ancho" id="campo-buzon">Buzón compartido (nombre o dirección)
+                <input class="input" data-cfg="correo_buzon" list="lista-buzones" placeholder="contratacion@institucion.gob.mx">
+                <span class="ayuda">Necesitas permiso de "Enviar como" o "Enviar en nombre de" sobre ese buzón.</span>
+              </label>
+              <label class="campo ancho oculto" id="campo-cuenta">Cuenta desde la que se envía
+                <select class="input" data-cfg="correo_cuenta" id="sel-cuenta"><option value="">Cuenta predeterminada de Outlook</option></select>
+              </label>
+              <datalist id="lista-buzones"></datalist>
+              <div class="fila ancho">
+                <button class="btn chico" id="btn-cuentas"><span data-i="refresh"></span>Detectar cuentas de Outlook</button>
+                <span class="ayuda" id="txt-cuentas"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2><span data-i="clock"></span>Ritmo de envío</h2>
+            <p class="sub">Pausas para que ni Outlook ni la compañía telefónica bloqueen el envío.</p>
+            <div class="campos">
+              <div class="campo ancho"><b style="color:var(--ink2);font-weight:500">Correo</b></div>
+              <label class="campo">Pausa entre correos (seg.)<div class="fila"><input class="input num" type="number" min="0" data-cfg="correo_pausa_min"> a <input class="input num" type="number" min="0" data-cfg="correo_pausa_max"></div></label>
+              <label class="campo">Tandas de / pausa (seg.)<div class="fila"><input class="input num" type="number" min="1" data-cfg="correo_lote"> / <input class="input num" type="number" min="0" data-cfg="correo_pausa_lote"></div></label>
+              <div class="campo ancho"><b style="color:var(--ink2);font-weight:500">SMS</b></div>
+              <label class="campo">Pausa entre SMS (seg.)<div class="fila"><input class="input num" type="number" min="3" data-cfg="sms_pausa_min"> a <input class="input num" type="number" min="3" data-cfg="sms_pausa_max"></div></label>
+              <label class="campo">Tandas de / pausa (seg.)<div class="fila"><input class="input num" type="number" min="1" data-cfg="sms_lote"> / <input class="input num" type="number" min="0" data-cfg="sms_pausa_lote"></div></label>
+              <label class="interruptor ancho"><input type="checkbox" data-cfg="sms_horario"><span class="pista"></span>Enviar SMS solo en horario permitido</label>
+              <label class="campo">Desde<input class="input" type="time" data-cfg="sms_hora_inicio"></label>
+              <label class="campo">Hasta<input class="input" type="time" data-cfg="sms_hora_fin"></label>
+              <label class="interruptor ancho"><input type="checkbox" data-cfg="sms_quitar_acentos"><span class="pista"></span>Quitar acentos del SMS (recomendado: así caben 160 caracteres)</label>
+            </div>
+          </div>
+        </div>
+
+        <div class="col">
+          <div class="card">
+            <h2><span data-i="phone"></span>SMS (celular Android)</h2>
+            <p class="sub">Con la app <b>SMS Gateway for Android</b> en modo <b>Servidor Local</b>.</p>
+            <div class="campos">
+              <label class="campo ancho">Número del chip que envía (para tu referencia)
+                <input class="input" data-cfg="sms_numero" placeholder="55 1234 5678">
+              </label>
+              <div class="campo ancho">Conexión con el celular
+                <div class="segmento" id="seg-sms">
+                  <button data-valor="usb"><span data-i="usb"></span>Cable USB (recomendado)</button>
+                  <button data-valor="wifi"><span data-i="wifi"></span>Wi-Fi</button>
+                </div>
+                <span class="ayuda" id="ayuda-usb">Funciona aunque la red de la oficina bloquee la comunicación entre equipos.</span>
+              </div>
+              <label class="campo wifi-campo">IP del celular<input class="input" data-cfg="sms_ip" placeholder="192.168.1.50"></label>
+              <label class="campo wifi-campo">Puerto<input class="input" type="number" data-cfg="sms_puerto"></label>
+              <label class="campo">Usuario (de la app)<input class="input" data-cfg="sms_usuario" autocomplete="off"></label>
+              <label class="campo">Contraseña (de la app)<input class="input" type="password" data-cfg="sms_contrasena" autocomplete="off"></label>
+              <label class="campo">Chip a usar
+                <select class="input" data-cfg="sms_sim"><option value="0">El predeterminado</option><option value="1">SIM 1</option><option value="2">SIM 2</option></select>
+              </label>
+              <div class="campo" style="justify-content:flex-end">
+                <button class="btn jade" id="btn-probar-sms"><span data-i="zap"></span>Probar conexión</button>
+              </div>
+            </div>
+            <div class="info-celular" id="info-celular"></div>
+            <div class="avisos" id="aviso-adb"></div>
+          </div>
+
+          <div class="card guia">
+            <details class="plegable">
+              <summary><span data-i="info" style="color:var(--goldtxt)"></span>Cómo preparar el celular (una sola vez)</summary>
+              <ol>
+                <li>Inserta el chip dedicado (con SMS ilimitados) en un Android 8 o superior.</li>
+                <li>Instala <b>SMS Gateway for Android</b> (desde la Play Store o sms-gate.app) y dale permiso de enviar SMS.</li>
+                <li>En la app activa <b>Local Server</b> y presiona <b>Start</b>. Copia aquí el <b>usuario</b> y la <b>contraseña</b> que muestra.</li>
+                <li>En Ajustes › Batería, quita la optimización de batería para la app y deja el celular cargando.</li>
+                <li><b>Modo cable USB:</b> activa las Opciones de desarrollador (toca 7 veces "Número de compilación") y enciende <b>Depuración USB</b>. Conecta el cable y acepta <b>Permitir siempre</b> en el celular.</li>
+                <li><b>Modo Wi-Fi:</b> conecta el celular y la PC a la misma red y escribe la IP que muestra la app.</li>
+                <li>Presiona <b>Probar conexión</b> y luego manda un SMS de prueba desde la sección Envío.</li>
+              </ol>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="fondo-modal" id="modal"><div class="modal">
+  <h3 id="modal-titulo"></h3>
+  <div class="cuerpo" id="modal-cuerpo"></div>
+  <div class="acciones" id="modal-acciones"></div>
+</div></div>
+<div class="toasts" id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>
